@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Botanical Point Cloud — 22 Interactive 3D Flora</title>
+  <title>Botanical Point Cloud — 24 Interactive 3D Flora</title>
   <style>
     :root {
       --bg: #000000;
@@ -300,14 +300,14 @@
   <header class="hud-top">
     <div class="brand">
       <span class="brand-title" id="species-name">Grand Mixed Bouquet</span>
-      <span class="brand-sub" id="species-latin">Botanical Arrangement · Point-Lines · 320K · 22/22</span>
+      <span class="brand-sub" id="species-latin">Botanical Arrangement · Point-Lines · 320K · 24/24</span>
     </div>
     <div class="hud-hint">
       <span class="hint-line">Drag: Rotate · Scroll: Zoom · ←/→: Browse</span>
       <div class="hud-actions">
         <button class="hud-btn" id="replay-bloom-btn" title="Replay bloom animation (Space)">↻ Bloom</button>
         <button class="hud-btn is-active" id="toggle-rotate-btn" title="Toggle auto rotation">Rotate: ON</button>
-        <button class="hud-btn is-off" id="toggle-tour-btn" title="Auto-cycle through all 22 flowers">▶ Tour</button>
+        <button class="hud-btn is-off" id="toggle-tour-btn" title="Auto-cycle through all 24 flowers">▶ Tour</button>
         <button class="hud-btn" id="snapshot-btn" title="Save HD snapshot">📷</button>
         <button class="hud-btn" id="zen-btn" title="Hide HUD (H)">👁</button>
       </div>
@@ -338,6 +338,8 @@
       <button class="flower-btn" data-flower="hibiscus">Hibiscus</button>
       <button class="flower-btn" data-flower="wisteria">Wisteria</button>
       <button class="flower-btn" data-flower="marigold">Marigold</button>
+      <button class="flower-btn" data-flower="ranunculus">Ranunculus</button>
+      <button class="flower-btn" data-flower="blood-orchid">Blood Orchid</button>
       <button class="flower-btn active" data-flower="bouquet">Mixed Bouquet</button>
     </div>
     <button class="nav-arrow" id="next-flower-btn" title="Next flower (→)">›</button>
@@ -382,6 +384,8 @@
       'hibiscus': { name: 'Tropical Hibiscus', latin: 'Hibiscus rosa-sinensis' },
       'wisteria': { name: 'Cascading Wisteria', latin: 'Wisteria sinensis' },
       'marigold': { name: 'Saffron Marigold', latin: 'Tagetes erecta' },
+      'ranunculus': { name: 'Ranunculus', latin: 'Ranunculus asiaticus' },
+      'blood-orchid': { name: 'Blood Orchid', latin: 'Fictional orchid · Anacondas (2004)' },
       'bouquet': { name: 'Grand Mixed Bouquet', latin: 'Botanical Arrangement' }
     };
 
@@ -1594,6 +1598,54 @@
       ].forEach(lf => cb.addLeaf(lf.o, lf.d, lf.u, lf.l, lf.w, 0.28, 1400, [0.10, 0.36, 0.11], [0.30, 0.65, 0.20], true));
     }
 
+    
+    function generateRanunculus(cb) {
+      const center = [0, 0.85, 0.1], {f,r,u} = makeBasis([0,0.45,0.89]);
+      cb.addStem([0,-2.9,0],[-0.15,-1.5,0],[0.15,0,0],center,0.065,0.04,6500,[0.14,0.38,0.12],[0.32,0.62,0.22]);
+      for (const sign of [-1,1]) cb.addLeaf([0,-1.65,0],[sign*0.85,0.48,0.25],[0,1,0],1.45,0.35,0.25,4500,[0.12,0.34,0.10],[0.32,0.60,0.20],true);
+      const tmp=[0,0,0];
+      for(let ring=0;ring<12;ring++){
+        const q=ring/11, petals=5+ring*2, radius=0.12+1.22*q;
+        for(let p=0;p<petals;p++){
+          const a=2*Math.PI*(p+0.5*(ring%2))/petals;
+          for(let i=0;i<Math.floor(130000*DENSITY/(12*petals));i++){
+            const t=rand(), v=rand()*2-1;
+            const angle=a+v*(Math.PI/petals)*1.65*Math.sin(Math.PI*(0.15+0.8*t));
+            const rad=radius*(0.55+0.45*t)+0.055*Math.sin(Math.PI*t);
+            const depth=0.85*(1-q*q)-0.22+0.24*Math.sin(t*Math.PI*0.65)-0.10*v*v;
+            lerpColor([0.72,0.16,0.25],[1,0.88,0.76],Math.min(1,0.15+0.65*t+0.2*q),tmp);
+            const x=rad*Math.cos(angle), y=rad*Math.sin(angle);
+            cb.add(center[0]+r.x*x+u.x*y+f.x*depth,center[1]+r.y*x+u.y*y+f.y*depth,center[2]+r.z*x+u.z*y+f.z*depth,jitterColor(tmp,0.025),randRange(0.78,1.18));
+          }
+        }
+      }
+    }
+
+    function generateBloodOrchid(cb) {
+      const center=[0,0.85,0.12], {f,r,u}=makeBasis([0,0.18,0.98]);
+      cb.addStem([0,-2.9,0],[-0.25,-1.5,0],[0.2,0,0],center,0.085,0.045,7500,[0.12,0.22,0.09],[0.32,0.40,0.13]);
+      for(const sign of [-1,1]) cb.addLeaf([0,-2.35,0],[sign*0.78,0.55,0.18],[0,1,0],1.8,0.42,0.3,5000,[0.07,0.20,0.08],[0.22,0.40,0.14]);
+      const tmp=[0,0,0];
+      const petals=[[Math.PI/2,1.25,0.32],[-0.95,1.35,0.30],[-2.19,1.35,0.30],[0.24,1.55,0.48],[Math.PI-0.24,1.55,0.48],[-Math.PI/2,0.85,0.38]];
+      petals.forEach(([a,len,w],p)=>{
+        const lip=p===5;
+        for(let i=0;i<Math.floor(130000*DENSITY/6);i++){
+          const t=rand(), v=rand()*2-1;
+          const width=w*Math.pow(Math.sin(Math.PI*t),0.72)*(1+0.12*Math.sin(18*t+v*5));
+          const along=t*len, side=v*width;
+          const x=Math.cos(a)*along-Math.sin(a)*side, y=Math.sin(a)*along+Math.cos(a)*side;
+          const z=(lip?0.28:0.03)+0.22*Math.sin(Math.PI*t)-0.27*t*t+0.13*v*v+(lip?0.25*t:0);
+          const vein=Math.exp(-Math.pow(Math.sin(v*10+t*4)*4,2));
+          lerpColor([0.30,0.008,0.025],[1,0.10,0.045],Math.max(0,Math.min(1,0.30+0.65*t-0.22*vein)),tmp);
+          cb.add(center[0]+r.x*x+u.x*y+f.x*z,center[1]+r.y*x+u.y*y+f.y*z,center[2]+r.z*x+u.z*y+f.z*z,jitterColor(tmp,0.018),randRange(0.8,1.25));
+        }
+      });
+      for(let i=0;i<Math.floor(5000*DENSITY);i++){
+        const a=rand()*2*Math.PI, d=Math.sqrt(rand())*0.13, z=0.25+0.18*Math.sqrt(1-(d/0.13)**2);
+        cb.add(center[0]+r.x*d*Math.cos(a)+u.x*d*Math.sin(a)+f.x*z,center[1]+r.y*d*Math.cos(a)+u.y*d*Math.sin(a)+f.y*z,center[2]+r.z*d*Math.cos(a)+u.z*d*Math.sin(a)+f.z*z,[0.95,0.36,0.12],1.1);
+      }
+    }
+
     function buildFlowerData(type) {
       seedRng(202612 + type.length * 97 + type.charCodeAt(0) * 31);
       const cb = new CloudBuilder();
@@ -1619,6 +1671,8 @@
         case 'hibiscus': generateHibiscus(cb); break;
         case 'wisteria': generateWisteria(cb); break;
         case 'marigold': generateMarigold(cb); break;
+        case 'ranunculus': generateRanunculus(cb); break;
+        case 'blood-orchid': generateBloodOrchid(cb); break;
         case 'bouquet':
         default: generateBouquet(cb); break;
       }
