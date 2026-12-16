@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Botanical Point Cloud — 24 Interactive 3D Flora</title>
+  <title>FlowerCloud | Botanical Lab</title>
   <style>
     :root {
       --bg: #000000;
@@ -290,6 +290,55 @@
         padding: 7px 11px;
       }
     }
+  
+    /* FlowerCloud: GSAP-inspired dark gallery */
+    :root {
+      --bg: #0e100f;
+      --glass: rgba(23, 26, 23, .94);
+      --glass-border: #393d35;
+      --text-main: #f4f2e9;
+      --text-muted: #b2b5aa;
+      --accent: #abff02;
+    }
+    .hud-top { padding: 30px 36px; gap: 24px; }
+    .brand { gap: 9px; max-width: 46vw; }
+    .gallery-mark { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .brand-title { color: var(--text-main); font-size: clamp(26px, 4.1vw, 60px); line-height: .98; letter-spacing: -.055em; font-weight: 750; text-transform: none; }
+    .brand-sub { color: var(--text-muted); font-size: 10px; font-style: normal; letter-spacing: .08em; line-height: 1.5; }
+    .hint-line { color: var(--text-muted); letter-spacing: .06em; }
+    .hud-actions { gap: 8px; }
+    .hud-btn { background: var(--glass); color: var(--text-main); font-size: 11px; font-weight: 650; letter-spacing: .02em; text-transform: none; padding: 10px 15px; }
+    .hud-btn:hover, .nav-arrow:hover { color: var(--accent); border-color: var(--accent); background: #22271c; }
+    .hud-btn.is-active, #replay-bloom-btn { background: var(--accent); color: #10130b; border-color: var(--accent); }
+    .hud-btn.is-off { opacity: 1; color: var(--text-muted); }
+    .controls-wrap { bottom: 24px; gap: 10px; width: min(1120px, calc(100vw - 40px)); max-width: none; }
+    .flower-bar { flex: 1; min-width: 0; max-width: none; border-radius: 16px; padding: 9px; gap: 6px; box-shadow: 0 12px 40px #0008; }
+    .flower-btn { padding: 11px 17px; border: 1px solid transparent; font-size: 13px; font-weight: 600; }
+    .flower-btn:hover { color: var(--accent); border-color: #53643b; background: #252a20; }
+    .flower-btn.active { color: #10130b; background: var(--accent); box-shadow: none; }
+    .nav-arrow { width: 44px; height: 44px; color: var(--accent); font-size: 25px; box-shadow: none; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .gallery-index { position: fixed; left: 36px; bottom: 100px; color: var(--text-muted); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; pointer-events: none; transition: opacity .35s; }
+    body.zen-mode .gallery-index { opacity: 0; }
+    body.zen-mode .hud-actions { pointer-events: none; }
+    @media (max-width: 640px) {
+      .hud-top { padding: 18px 16px; flex-direction: column; gap: 14px; }
+      .brand { max-width: 100%; gap: 6px; }
+      .brand-title { font-size: clamp(26px, 7vw, 40px); }
+      .hud-hint { align-items: flex-start; }
+      .hud-actions { justify-content: flex-start; gap: 5px; }
+      .hud-btn { font-size: 10px; padding: 7px 10px; }
+      .controls-wrap { bottom: 14px; width: calc(100vw - 20px); gap: 5px; }
+      .nav-arrow { width: 32px; height: 32px; font-size: 20px; }
+      .flower-bar { padding: 5px; border-radius: 12px; }
+      .flower-btn { padding: 9px 12px; font-size: 12px; }
+      .gallery-index { left: 16px; bottom: 78px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hud-btn, .flower-btn, .nav-arrow { transition: none; }
+      .flower-bar { scroll-behavior: auto; }
+    }
+
   </style>
 </head>
 <body>
@@ -299,6 +348,7 @@
 
   <header class="hud-top">
     <div class="brand">
+      <span class="gallery-mark">✳ FlowerCloud / Botanical lab</span>
       <span class="brand-title" id="species-name">Grand Mixed Bouquet</span>
       <span class="brand-sub" id="species-latin">Botanical Arrangement · Point-Lines · 320K · 24/24</span>
     </div>
@@ -314,6 +364,7 @@
     </div>
   </header>
 
+  <div class="gallery-index" aria-hidden="true">Explore the collection / 24 formations</div>
   <nav class="controls-wrap" aria-label="Flower selection">
     <button class="nav-arrow" id="prev-flower-btn" title="Previous flower (←)">‹</button>
     <div class="flower-bar" id="flower-bar">
@@ -1742,7 +1793,7 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(pr);
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(0x0e100f, 1);
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
