@@ -391,7 +391,7 @@
       <button class="flower-btn" data-flower="hibiscus">Hibiscus</button>
       <button class="flower-btn" data-flower="wisteria">Wisteria</button>
       <button class="flower-btn" data-flower="marigold">Marigold</button>
-      <button class="flower-btn" data-flower="bouquet">Mixed Bouquet</button>
+      <button class="flower-btn" data-flower="bouquet">Ranunculus Bouquet</button>
     </div>
     <button class="nav-arrow" id="next-flower-btn" title="Next flower (→)">›</button>
   </nav>
@@ -437,7 +437,7 @@
       'marigold': { name: 'Saffron Marigold', latin: 'Tagetes erecta' },
       'ranunculus': { name: 'Ranunculus', latin: 'Ranunculus asiaticus' },
       'blood-orchid': { name: 'Blood Orchid', latin: 'Fictional orchid · Anacondas (2004)' },
-      'bouquet': { name: 'Grand Mixed Bouquet', latin: 'Botanical Arrangement' }
+      'bouquet': { name: 'Ranunculus Bouquet', latin: 'Ranunculus asiaticus · Seven blooms' }
     };
 
     let rngState = 1337;
@@ -1624,23 +1624,20 @@
 
     // 22. GRAND MIXED BOUQUET (Iconic Point-Lines Bouquet)
     function generateBouquet(cb) {
-      const stemBase = [0.14, 0.40, 0.11], stemTip = [0.28, 0.64, 0.18];
-      const blushRosePal = [[0.28, 0.05, 0.10], [0.76, 0.24, 0.36], [0.96, 0.56, 0.66], [1.0, 0.90, 0.93]];
-
       const items = [
-        { pos: [0.58, 1.42, -0.22],  fn: () => buildSunflowerHead(cb, [0.58, 1.42, -0.22], [0.20, 0.32, 0.92], 1.02, 27000) },
-        { pos: [-0.82, 1.44, -0.18], fn: () => buildSpiderLilyHead(cb, [-0.82, 1.44, -0.18], 0.94, 20000) },
-        { pos: [0.96, 0.32, 0.26],   fn: () => buildHydrangeaCluster(cb, [0.96, 0.32, 0.26], 0.82, [[0.18, 0.56, 0.98], [0.48, 0.78, 1.0], [0.84, 0.88, 1.0]], 26000) },
-        { pos: [-0.10, 0.58, 0.40],  fn: () => buildLilyHead(cb, [-0.10, 0.58, 0.40], [-0.06, 0.38, 0.92], 0.90, 24000) },
-        { pos: [-0.76, -0.18, 0.54], fn: () => buildRoseHead(cb, [-0.76, -0.18, 0.54], [-0.32, 0.52, 0.79], 0.98, 25000) },
-        { pos: [0.54, -0.44, 0.64],  fn: () => buildRoseHead(cb, [0.54, -0.44, 0.64], [0.18, 0.48, 0.86], 0.92, 23000, blushRosePal) }
+        { pos: [0,1.48,-0.25], dir: [0,0.55,0.84], scale: 0.65, pal: [[0.72,0.45,0.06],[1,0.92,0.35]] },
+        { pos: [-1.03,0.86,-0.15], dir: [-0.48,0.38,0.79], scale: 0.63, pal: [[0.64,0.08,0.25],[1,0.63,0.78]] },
+        { pos: [1.03,0.86,-0.15], dir: [0.48,0.38,0.79], scale: 0.63, pal: [[0.85,0.23,0.08],[1,0.73,0.42]] },
+        { pos: [-0.83,-0.12,0.57], dir: [-0.35,0.24,0.90], scale: 0.61, pal: [[0.40,0.015,0.06],[0.96,0.22,0.29]] },
+        { pos: [0.83,-0.12,0.57], dir: [0.35,0.24,0.90], scale: 0.61, pal: [[0.49,0.24,0.62],[0.91,0.72,1]] },
+        { pos: [0,0.53,0.92], dir: [0,0.20,0.98], scale: 0.64, pal: [[0.66,0.61,0.45],[1,0.99,0.91]] },
+        { pos: [0,0.65,-1.02], dir: [0,0.35,-0.94], scale: 0.62, pal: [[0.66,0.12,0.36],[1,0.52,0.72]] }
       ];
-
       items.forEach(it => {
-        cb.addStem([0, -2.9, 0], [it.pos[0] * 0.14, -1.65, it.pos[2] * 0.14], [it.pos[0] * 0.68, it.pos[1] * 0.32, it.pos[2] * 0.68], it.pos, 0.072, 0.044, 1500, stemBase, stemTip);
-        it.fn();
+        const p = it.pos;
+        cb.addStem([0,-2.9,0],[p[0]*0.14,-1.65,p[2]*0.14],[p[0]*0.68,p[1]*0.32,p[2]*0.68],p,0.06,0.035,1800,[0.14,0.38,0.12],[0.32,0.62,0.22]);
+        buildRanunculusHead(cb,p,it.dir,it.scale,20000,it.pal);
       });
-
       [
         { o: [-0.12, -1.45, 0.10], d: [-0.88, 0.25, 0.38], u: [0, 1, 0], l: 1.50, w: 0.44 },
         { o: [0.12, -1.45, 0.10], d: [0.88, 0.25, 0.35], u: [0, 1, 0], l: 1.50, w: 0.44 },
@@ -1651,22 +1648,27 @@
 
     
     function generateRanunculus(cb) {
-      const center = [0, 0.85, 0.1], {f,r,u} = makeBasis([0,0.45,0.89]);
+      const center = [0, 0.85, 0.1];
       cb.addStem([0,-2.9,0],[-0.15,-1.5,0],[0.15,0,0],center,0.065,0.04,6500,[0.14,0.38,0.12],[0.32,0.62,0.22]);
       for (const sign of [-1,1]) cb.addLeaf([0,-1.65,0],[sign*0.85,0.48,0.25],[0,1,0],1.45,0.35,0.25,4500,[0.12,0.34,0.10],[0.32,0.60,0.20],true);
+      buildRanunculusHead(cb,center,[0,0.45,0.89],1,130000,[[0.72,0.16,0.25],[1,0.88,0.76]]);
+    }
+
+    function buildRanunculusHead(cb,center,dir,scale,count,palette) {
+      const {f,r,u}=makeBasis(dir);
       const tmp=[0,0,0];
       for(let ring=0;ring<12;ring++){
         const q=ring/11, petals=5+ring*2, radius=0.12+1.22*q;
         for(let p=0;p<petals;p++){
           const a=2*Math.PI*(p+0.5*(ring%2))/petals;
-          for(let i=0;i<Math.floor(130000*DENSITY/(12*petals));i++){
+          for(let i=0;i<Math.floor(count*DENSITY/(12*petals));i++){
             const t=rand(), v=rand()*2-1;
             const angle=a+v*(Math.PI/petals)*1.65*Math.sin(Math.PI*(0.15+0.8*t));
             const rad=radius*(0.55+0.45*t)+0.055*Math.sin(Math.PI*t);
             const depth=0.85*(1-q*q)-0.22+0.24*Math.sin(t*Math.PI*0.65)-0.10*v*v;
-            lerpColor([0.72,0.16,0.25],[1,0.88,0.76],Math.min(1,0.15+0.65*t+0.2*q),tmp);
+            lerpColor(palette[0],palette[1],Math.min(1,0.15+0.65*t+0.2*q),tmp);
             const x=rad*Math.cos(angle), y=rad*Math.sin(angle);
-            cb.add(center[0]+r.x*x+u.x*y+f.x*depth,center[1]+r.y*x+u.y*y+f.y*depth,center[2]+r.z*x+u.z*y+f.z*depth,jitterColor(tmp,0.025),randRange(0.78,1.18));
+            cb.add(center[0]+scale*(r.x*x+u.x*y+f.x*depth),center[1]+scale*(r.y*x+u.y*y+f.y*depth),center[2]+scale*(r.z*x+u.z*y+f.z*depth),jitterColor(tmp,0.025),randRange(0.78,1.18));
           }
         }
       }
